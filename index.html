@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Britishania — Interactive History of the British Monarchy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2 text-left group flex-shrink-0">
+        <span class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 group-hover:bg-amber-500/25 transition">
+          <i data-lucide="crown" class="w-5 h-5"></i>
+        </span>
+        <div>
+          <div class="font-editorial text-lg font-bold tracking-wide text-amber-400 leading-tight">Britishania</div>
+          <div class="text-[11px] text-slate-400 leading-tight hidden md:block">Monarchy Chronicle • 878–Present</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1" aria-label="Main navigation">
+        <button data-nav="hub" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>Arcs</span>
+        </button>
+        <button data-nav="story" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Play</span>
+        </button>
+        <button data-nav="system" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="landmark" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">System</span>
+        </button>
+        <button data-nav="lineage" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Lineage</span>
+        </button>
+        <button data-nav="characters" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Wiki</span>
+        </button>
+        <button data-nav="sources" type="button" class="nav-btn px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Sources</span>
+        </button>
+        <button id="sound-toggle-btn" type="button" class="ml-1 p-2 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800/80 border border-slate-800 transition" title="Toggle sound effects" aria-label="Toggle sound effects">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Dynamic View Container -->
+  <main id="app-root" class="flex-1 w-full"></main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-5 px-4 text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div><strong class="text-slate-200">Britishania v1.0</strong> • 8 Arcs • 54 Chapters • 57 Verified Sources • Repo: <code class="text-amber-400">British-history</code></div>
+      <div class="flex items-center gap-4">
+        <span class="hidden md:inline text-slate-500">Tip: Use ← / → keys in Play view</span>
+        <button id="open-reset-modal-btn" type="button" class="text-slate-400 hover:text-rose-400 underline underline-offset-2 transition">Reset Progress</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Wikipedia-Style Entity Dossier Drawer -->
+  <div id="dossier-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="dossier-backdrop" class="drawer-backdrop absolute inset-0"></div>
+    <aside id="dossier-panel" class="drawer-panel drawer-closed absolute top-0 right-0 h-full w-full max-w-md bg-slate-900 border-l border-slate-700/80 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
+          <i data-lucide="link-2" class="w-4 h-4"></i>
+          <span>Character Dossier &amp; Cross-Arc Index</span>
+        </div>
+        <button id="close-dossier-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close dossier">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="dossier-content" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </aside>
+  </div>
+
+  <!-- Reset Progress In-Page Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="reset-backdrop" class="drawer-backdrop absolute inset-0"></div>
+    <div class="relative z-10 w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-4">
+      <h3 class="text-lg font-bold text-white">Reset your Britishania progress?</h3>
+      <p class="text-sm text-slate-300">This clears completed chapters, dilemma picks, discovered characters, and quiz scores stored in this browser.</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 transition">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flat-Root Modular Data & Engine Scripts -->
+  <script src="data-sources.js"></script>
+  <script src="data-characters.js"></script>
+  <script src="data-characters-p3.js"></script>
+  <script src="data-characters-p4.js"></script>
+  <script src="data-arc1-houses.js"></script>
+  <script src="data-arc2-overthrows.js"></script>
+  <script src="data-arc3-commonwealth.js"></script>
+  <script src="data-arc4-battles.js"></script>
+  <script src="data-arc5-lineage.js"></script>
+  <script src="data-arc6-nonroyals.js"></script>
+  <script src="data-arc7-system.js"></script>
+  <script src="data-arc8-weird.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
